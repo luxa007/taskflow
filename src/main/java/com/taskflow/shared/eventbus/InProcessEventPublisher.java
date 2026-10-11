@@ -1,6 +1,7 @@
 package com.taskflow.shared.eventbus;
 
 import com.taskflow.shared.events.DomainEvent;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
  * publish() needs zero changes.
  */
 @Component
+@ConditionalOnProperty(name = "taskflow.events.transport", havingValue = "in-process", matchIfMissing = true)
 public class InProcessEventPublisher implements EventPublisher {
 
     private final ApplicationEventPublisher delegate;
