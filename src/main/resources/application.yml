@@ -3,6 +3,14 @@ spring:
     name: taskflow-app
   profiles:
     active: dev
+  flyway:
+    enabled: true
+    # Portable SQL lives in common/. Anything that differs between databases lives in a folder named
+    # after the database ({vendor} is h2 or postgresql). H2 has no vendor folder at the moment.
+    locations: classpath:db/migration/common,classpath:db/migration/{vendor}
+    # Identity, Workspace and Notification add migrations in their own version ranges (see
+    # docs/database.md), so a lower-numbered migration can arrive after a higher one was applied.
+    out-of-order: true
 
 taskflow:
   jwt:
@@ -15,16 +23,16 @@ spring:
     activate:
       on-profile: dev
   datasource:
-    # Pre-creates each module's schema so entity-level @Table(schema=...)
-    # annotations work unmodified against local H2, matching Postgres.
-    url: "jdbc:h2:mem:taskflow;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS user_schema\\;CREATE SCHEMA IF NOT EXISTS workspace_schema\\;CREATE SCHEMA IF NOT EXISTS notification_schema"
+    url: "jdbc:h2:mem:taskflow;DB_CLOSE_DELAY=-1"
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
   jpa:
     hibernate:
-      ddl-auto: create-drop
-    show-sql: true
+      # The schema comes from the Flyway migrations, exactly as on Postgres. Hibernate never creates tables.
+      ddl-auto: none
+    # Set to true (or run with --spring.jpa.show-sql=true) to see every SQL statement.
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -52,5 +60,6 @@ spring:
     password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
+      # Flyway builds the schema; Hibernate only checks that the entities match it at startup.
       ddl-auto: validate
     show-sql: false

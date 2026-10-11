@@ -67,6 +67,9 @@ sandbox that generated it, since that environment can't reach Maven
 Central. Run `mvn clean verify` locally before your first commit, per your
 usual workflow — that will also run the ArchUnit boundary test.
 
+**Database.** The schema comes from Flyway migrations in dev (H2), in the tests and on PostgreSQL.
+Hibernate never creates tables. See `docs/database.md` for the rules and for running against PostgreSQL.
+
 ## Try it end-to-end
 
 Every call after registration needs `-H "Authorization: Bearer <token>"`. Contracts: `docs/identity-api.md`,
@@ -147,7 +150,6 @@ mvn clean verify                                # everything, gate for commits
 
 ## Not yet built
 
-- Flyway migrations (dev still uses `ddl-auto: create-drop`)
 - `KafkaEventPublisher`, the separate Notification service, ProcessedEvent (idempotency) table
 - Docker Compose, Testcontainers cross-service test
 - React UI
