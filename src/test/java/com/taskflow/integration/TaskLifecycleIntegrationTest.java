@@ -206,11 +206,24 @@ class TaskLifecycleIntegrationTest {
 
     // ------------------------------------------------------------------------ helpers
 
+    /**
+     * Public registration only ever creates an EMPLOYEE. Managers and admins are created by the
+     * bootstrap admin through POST /api/users, exactly as in production.
+     */
     private Account register(String role) throws Exception {
         String email = role.toLowerCase() + "-" + UUID.randomUUID() + "@taskflow.dev";
-        JsonNode response = call(post("/api/auth/register"), null,
-                Map.of("email", email, "password", "pass1234", "fullName", role + " Test", "role", role), 200);
-        return new Account(response.get("userId").asLong(), response.get("token").asText());
+        if ("EMPLOYEE".equals(role)) {
+            JsonNode response = call(post("/api/auth/register"), null,
+                    Map.of("email", email, "password", "pass1234", "fullName", role + " Test"), 201);
+            return new Account(response.get("userId").asLong(), response.get("token").asText());
+        }
+        JsonNode adminLogin = call(post("/api/auth/login"), null,
+                Map.of("email", "admin@taskflow.dev", "password", "ChangeMe123!"), 200);
+        Account admin = new Account(adminLogin.get("userId").asLong(), adminLogin.get("token").asText());
+        JsonNode created = call(post("/api/users"), admin,
+                Map.of("email", email, "password", "pass1234", "fullName", role + " Test", "role", role), 201);
+        JsonNode login = call(post("/api/auth/login"), null, Map.of("email", email, "password", "pass1234"), 200);
+        return new Account(created.get("id").asLong(), login.get("token").asText());
     }
 
     private long createProject(Account manager) throws Exception {

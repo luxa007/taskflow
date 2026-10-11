@@ -33,6 +33,14 @@ spring:
       enabled: true
       path: /h2-console
 
+# Dev-only bootstrap admin so the app and the tests have an administrator. In any other profile no
+# admin is created unless TASKFLOW_ADMIN_EMAIL and TASKFLOW_ADMIN_PASSWORD are set in the environment.
+taskflow:
+  bootstrap-admin:
+    email: admin@taskflow.dev
+    password: ChangeMe123!
+    full-name: TaskFlow Admin
+
 ---
 spring:
   config:

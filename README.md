@@ -69,15 +69,23 @@ usual workflow — that will also run the ArchUnit boundary test.
 
 ## Try it end-to-end
 
-Every call after registration needs `-H "Authorization: Bearer <token>"`. Full endpoint list,
-permission rules and event contract: `docs/workspace-api.md`.
+Every call after registration needs `-H "Authorization: Bearer <token>"`. Contracts: `docs/identity-api.md`,
+`docs/workspace-api.md` and `docs/events.md`.
 
 ```bash
-# Register a manager and an employee (note the userId and token in each response)
-curl -X POST localhost:8080/api/auth/register -H "Content-Type: application/json" \
+# Log in as the dev admin (created at startup in the dev profile)
+curl -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"admin@taskflow.dev","password":"ChangeMe123!"}'        # token goes in $ADMIN
+
+# Admin creates a manager. Public registration can only create employees.
+curl -X POST localhost:8080/api/users -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" \
   -d '{"email":"manager@taskflow.dev","password":"pass1234","fullName":"Manager One","role":"PROJECT_MANAGER"}'
+curl -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"manager@taskflow.dev","password":"pass1234"}'          # token goes in $MANAGER
+
+# An employee registers themselves (response has userId and token)
 curl -X POST localhost:8080/api/auth/register -H "Content-Type: application/json" \
-  -d '{"email":"emp@taskflow.dev","password":"pass1234","fullName":"Employee One","role":"EMPLOYEE"}'
+  -d '{"email":"emp@taskflow.dev","password":"pass1234","fullName":"Employee One"}'
 
 # Manager: create a project (the caller becomes its manager), add the employee, create and assign a task
 curl -X POST localhost:8080/api/projects -H "Authorization: Bearer $MANAGER" -H "Content-Type: application/json" \
@@ -139,7 +147,6 @@ mvn clean verify                                # everything, gate for commits
 
 ## Not yet built
 
-- Registration still lets a client choose its own role (needs the rule from the brief's Day-1 agreements)
 - Flyway migrations (dev still uses `ddl-auto: create-drop`)
 - `KafkaEventPublisher`, the separate Notification service, ProcessedEvent (idempotency) table
 - Docker Compose, Testcontainers cross-service test
