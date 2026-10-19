@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { usePolling } from '../usePolling'
 
 function TaskCard({ task, project, me, names, isManager, act }) {
   const [assignee, setAssignee] = useState('')
@@ -84,6 +85,7 @@ export default function ProjectDetail() {
       setError(e.message)
     }
   }, [id])
+  usePolling(load)
 
   useEffect(() => {
     load()

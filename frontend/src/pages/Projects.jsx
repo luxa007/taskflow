@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { usePolling } from '../usePolling'
 
 export default function Projects() {
   const { user } = useAuth()
@@ -12,6 +13,7 @@ export default function Projects() {
   const canCreate = user.role === 'PROJECT_MANAGER' || user.role === 'ADMIN'
 
   const load = () => api('/api/projects').then(setProjects).catch((e) => setError(e.message))
+  usePolling(load)
   useEffect(() => {
     load()
   }, [])
