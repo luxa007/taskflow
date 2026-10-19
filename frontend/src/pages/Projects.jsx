@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 
@@ -36,7 +37,7 @@ export default function Projects() {
       <ul className="list">
         {projects.map((p) => (
           <li key={p.id} className="card">
-            <strong>{p.name}</strong> <span className="tag">{p.status}</span>
+            <Link to={`/projects/${p.id}`}><strong>{p.name}</strong></Link> <span className="tag">{p.status}</span>
             <div>{p.description}</div>
             <small>{p.memberIds.length} member(s)</small>
           </li>
