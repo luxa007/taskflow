@@ -17,3 +17,4 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 )
+import './does-not-exist'
