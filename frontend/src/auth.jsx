@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { api, setToken, clearToken, getToken } from './api'
+import { api, setToken, clearToken, getToken, UNAUTHORIZED_EVENT } from './api'
 
 const AuthContext = createContext(null)
 export const useAuth = () => useContext(AuthContext)
@@ -14,6 +14,13 @@ export function AuthProvider({ children }) {
       .then(setUser)
       .catch(() => clearToken())
       .finally(() => setLoading(false))
+  }, [])
+
+  // api.js fires this on any 401 with a token; Protected then redirects to /login.
+  useEffect(() => {
+    const onUnauthorized = () => setUser(null)
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
   }, [])
 
   async function signIn(path, body) {
