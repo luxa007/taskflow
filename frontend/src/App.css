@@ -182,3 +182,24 @@
     border-right-color: var(--border);
   }
 }
+
+.badge {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: #d93025;
+  color: #fff;
+  font-size: 0.8em;
+  text-align: center;
+}
+.notifications { list-style: none; padding: 0; }
+.notifications li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid #ddd;
+}
+.notifications li.unread { font-weight: 600; background: rgba(66, 133, 244, 0.08); }
