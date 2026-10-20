@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, Link } from 'react-router-dom'
 import { useAuth } from './auth'
 import Login from './pages/Login'
 import Projects from './pages/Projects'
+import ProjectDetail from './pages/ProjectDetail'
 
 function Layout({ children }) {
   const { user, logout } = useAuth()
@@ -30,6 +31,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Protected><Projects /></Protected>} />
+      <Route path="/projects/:id" element={<Protected><ProjectDetail /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

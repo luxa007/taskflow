@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import { usePolling } from '../usePolling'
 
 export default function Projects() {
   const { user } = useAuth()
@@ -11,6 +13,7 @@ export default function Projects() {
   const canCreate = user.role === 'PROJECT_MANAGER' || user.role === 'ADMIN'
 
   const load = () => api('/api/projects').then(setProjects).catch((e) => setError(e.message))
+  usePolling(load)
   useEffect(() => {
     load()
   }, [])
@@ -36,7 +39,7 @@ export default function Projects() {
       <ul className="list">
         {projects.map((p) => (
           <li key={p.id} className="card">
-            <strong>{p.name}</strong> <span className="tag">{p.status}</span>
+            <Link to={`/projects/${p.id}`}><strong>{p.name}</strong></Link> <span className="tag">{p.status}</span>
             <div>{p.description}</div>
             <small>{p.memberIds.length} member(s)</small>
           </li>

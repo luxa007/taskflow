@@ -13,3 +13,8 @@ button[type=submit] { background: #2b59c3; color: #fff; border-color: #2b59c3; }
 button.link { border: none; background: none; color: #2b59c3; }
 .tag { font-size: 12px; background: #e8eefc; color: #2b59c3; padding: 2px 8px; border-radius: 10px; }
 .error { color: crimson; margin: 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 160px; }
+select { font: inherit; padding: 8px 10px; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; }
+.plain { list-style: none; padding: 0; margin: 0 0 12px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
