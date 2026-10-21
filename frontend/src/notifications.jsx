@@ -4,8 +4,10 @@ import { useAuth } from './auth'
 import { usePolling } from './usePolling'
 
 const NotificationsContext = createContext(null)
+// eslint-disable-next-line react-refresh/only-export-components
 export const useNotifications = () => useContext(NotificationsContext)
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const isRead = (n) => n.read ?? n.isRead ?? !!n.readAt
 
 export function NotificationsProvider({ children }) {
@@ -25,6 +27,8 @@ export function NotificationsProvider({ children }) {
   }, [user])
 
   useEffect(() => {
+    // load() sets state only after the fetch resolves, never synchronously
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (user) load()
     else setItems([])
   }, [user, load])

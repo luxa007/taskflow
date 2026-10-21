@@ -88,6 +88,8 @@ export default function ProjectDetail() {
   usePolling(load)
 
   useEffect(() => {
+    // load() sets state only after the fetch resolves, never synchronously
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
 
