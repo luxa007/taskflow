@@ -23,7 +23,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     throw new Error('Session expired. Please sign in again.')
   }
   const text = await res.text()
-  let data = null
+  let data
   try {
     data = text ? JSON.parse(text) : null
   } catch {
