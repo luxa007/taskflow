@@ -6,6 +6,7 @@ import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
 import Notifications from './pages/Notifications'
 import Admin from './pages/Admin'
+import MyTasks from './pages/MyTasks'
 
 function Layout({ children }) {
   const { user, logout } = useAuth()
@@ -20,6 +21,7 @@ function Layout({ children }) {
               <Link to="/admin">Admin</Link>{' '}
             </>
           )}
+          <Link to="/tasks">My tasks</Link>{' '}
           <Link to="/notifications">
             Notifications {unread > 0 && <span className="badge">{unread}</span>}
           </Link>{' '}
@@ -46,6 +48,7 @@ export default function App() {
       <Route path="/projects/:id" element={<Protected><ProjectDetail /></Protected>} />
       <Route path="/notifications" element={<Protected><Notifications /></Protected>} />
       <Route path="/admin" element={<Protected><Admin /></Protected>} />
+      <Route path="/tasks" element={<Protected><MyTasks /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
