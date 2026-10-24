@@ -18,3 +18,32 @@ button.link { border: none; background: none; color: #2b59c3; }
 select { font: inherit; padding: 8px 10px; border: 1px solid #c9ced6; border-radius: 6px; background: #fff; }
 .plain { list-style: none; padding: 0; margin: 0 0 12px; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---- refinements (built on the base above) ---- */
+h1, h2, h3 { margin: 0 0 12px; line-height: 1.25; }
+h2 { font-size: 22px; }
+h3 { font-size: 15px; color: #5b6575; margin-top: 24px; }
+small { color: #6b7587; }
+a { color: #2b59c3; }
+a:hover { text-decoration: underline; }
+
+.bar { position: sticky; top: 0; z-index: 10; gap: 16px; flex-wrap: wrap; }
+.bar > span { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #5b6575; }
+.bar > span a:hover { color: #2b59c3; }
+main { max-width: 820px; }
+
+.card { justify-items: start; transition: box-shadow 0.15s; }
+.card:hover { box-shadow: 0 2px 8px rgba(29, 36, 48, 0.07); }
+.card > input, .card > select, .card > .row, .card > div, .card > p { justify-self: stretch; }
+.list > .card { grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
+.list > .card > div, .list > .card > small, .list > .card > p { grid-column: 1 / -1; }
+.narrow button { justify-self: stretch; }
+.narrow h1 { margin-bottom: 0; }
+
+button:hover:not(:disabled) { background: #f0f2f5; }
+button[type=submit]:hover:not(:disabled) { background: #2349a8; }
+button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+.bar button { padding: 4px 12px; font-size: 14px; }
+input:focus, select:focus { outline: 2px solid #2b59c3; outline-offset: -1px; border-color: transparent; }
+.error { background: #fdecea; padding: 8px 12px; border-radius: 6px; }
+.plain > li { padding: 4px 0; }
