@@ -1,6 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { useAuth } from '../auth'
+import { useAuth, FLASH_KEY } from '../auth'
+
+function readFlash() {
+  try {
+    return sessionStorage.getItem(FLASH_KEY) || ''
+  } catch {
+    return ''
+  }
+}
 
 export default function Login() {
   const { user, login, register } = useAuth()
@@ -8,7 +16,16 @@ export default function Login() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(readFlash)
+
+  // Show the message once: clear it after the first render so a reload does not repeat it.
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(FLASH_KEY)
+    } catch {
+      // ignore
+    }
+  }, [])
 
   if (user) return <Navigate to="/" replace />
 

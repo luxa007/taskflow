@@ -5,6 +5,8 @@ const AuthContext = createContext(null)
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext)
 
+export const FLASH_KEY = 'taskflow.flash'
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(!!getToken())
@@ -19,7 +21,14 @@ export function AuthProvider({ children }) {
 
   // api.js fires this on any 401 with a token; Protected then redirects to /login.
   useEffect(() => {
-    const onUnauthorized = () => setUser(null)
+    const onUnauthorized = () => {
+      try {
+        sessionStorage.setItem(FLASH_KEY, 'Session expired. Please sign in again.')
+      } catch {
+        // storage unavailable: the redirect still works, just without the message
+      }
+      setUser(null)
+    }
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
   }, [])
