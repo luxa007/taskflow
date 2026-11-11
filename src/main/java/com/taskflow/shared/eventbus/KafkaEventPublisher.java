@@ -70,6 +70,14 @@ public class KafkaEventPublisher implements EventPublisher {
     }
 
     private void send(ProducerRecord<String, String> record) {
+        try {
+            sendAsync(record);
+        } catch (RuntimeException e) {
+            log.error("Failed to publish event with key {} to {}", record.key(), TOPIC, e);
+        }
+    }
+
+    private void sendAsync(ProducerRecord<String, String> record) {
         kafka.send(record).whenComplete((result, ex) -> {
             if (ex != null) {
                 log.error("Failed to publish event with key {} to {}", record.key(), TOPIC, ex);
