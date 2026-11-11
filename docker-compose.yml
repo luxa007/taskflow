@@ -92,6 +92,15 @@ services:
       - "8081:8081"
     restart: on-failure
 
+  frontend:
+    build: ./frontend
+    depends_on:
+      - core
+      - notification-service
+    ports:
+      - "3000:80"
+    restart: on-failure
+
 volumes:
   pgdata:
   notification-pgdata:

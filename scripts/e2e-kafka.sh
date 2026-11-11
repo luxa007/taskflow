@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # End-to-end check: Core (8080, profile dev,kafka) -> Kafka -> Notification service (8081)
 set -uo pipefail
-CORE=http://localhost:8080
-NOTIF=http://localhost:8081
+CORE=${CORE:-http://localhost:8080}
+NOTIF=${NOTIF:-http://localhost:8081}
 N=$RANDOM
 
 api() {  # method path token [json-body]
