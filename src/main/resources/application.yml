@@ -67,3 +67,9 @@ taskflow:
   jwt:
     # No default here: under prod the app refuses to start unless JWT_SECRET is set.
     secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
