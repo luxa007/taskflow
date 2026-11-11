@@ -18,10 +18,9 @@ Hibernate never creates or alters tables: dev and the tests run the same migrati
 | `V1` to `V9` | Core baseline | `V1__create_schemas.sql` |
 | `V10` to `V19` | Identity | `V10__create_users.sql` |
 | `V20` to `V29` | Workspace | `V20` projects and members, `V21` tasks, `V22` task submissions, `V25` indexes (PostgreSQL) |
-| `V90` to `V99` | In-process Notification (temporary) | `V90` notifications, `V91` index (PostgreSQL) |
+| V90 to V99 | Formerly the in-process Notification module | V90 and V91 created its temporary table and index; V92 drops notification_schema |
 
-The Notification service has its own repository, its own database and its own sequence, starting at `V1`.
-When the in-process Notification module is removed from Core, add a migration that drops `notification_schema`.
+Notifications live in the separate Notification service, which has its own repository, database and migration sequence starting at V1. Core no longer owns a notification schema.
 
 ## Rules
 

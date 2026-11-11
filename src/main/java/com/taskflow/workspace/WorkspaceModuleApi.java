@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * Public contract for the workspace module (Project + Task fused).
- * Notification (and any future module) depends on this, never on
+ * Any module that needs workspace data depends on this, never on
  * workspace.project.* or workspace.task.* directly.
  */
 public interface WorkspaceModuleApi {

@@ -1,5 +1,11 @@
 package com.taskflow.integration;
 
+import com.taskflow.shared.events.TaskAssignedEvent;
+import com.taskflow.shared.events.TaskChangesRequestedEvent;
+import com.taskflow.shared.events.TaskCompletedEvent;
+import com.taskflow.shared.events.TaskSubmittedEvent;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -32,7 +38,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
+@RecordApplicationEvents
 class TaskLifecycleIntegrationTest {
+
+    @Autowired private ApplicationEvents applicationEvents;
 
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper json;
@@ -62,14 +71,11 @@ class TaskLifecycleIntegrationTest {
         call(post("/api/tasks/{t}/submit", taskId), employee, Map.of("note", "validation added"), 200);
         assertThat(statusOf(call(post("/api/tasks/{t}/approve", taskId), manager, null, 200))).isEqualTo("DONE");
 
-        // Employee: assigned, changes requested, approved. Manager: two submissions.
-        List<String> employeeMessages = notificationMessages(employee);
-        assertThat(employeeMessages).anyMatch(m -> m.contains("assigned") && m.contains("Build Login API"));
-        assertThat(employeeMessages).anyMatch(m -> m.contains("Changes requested") && m.contains("Add input validation"));
-        assertThat(employeeMessages).anyMatch(m -> m.contains("approved"));
-
-        List<String> managerMessages = notificationMessages(manager);
-        assertThat(managerMessages.stream().filter(m -> m.contains("submitted for review")).count()).isEqualTo(2);
+        // Core publishes one event per step; turning them into notifications is the Notification service's job.
+        assertThat(applicationEvents.stream(TaskAssignedEvent.class)).hasSize(1);
+        assertThat(applicationEvents.stream(TaskSubmittedEvent.class)).hasSize(2);
+        assertThat(applicationEvents.stream(TaskChangesRequestedEvent.class)).hasSize(1);
+        assertThat(applicationEvents.stream(TaskCompletedEvent.class)).hasSize(1);
 
         // Review history keeps both rounds, newest first.
         JsonNode submissions = call(get("/api/tasks/{t}/submissions", taskId), manager, null, 200);
@@ -187,23 +193,6 @@ class TaskLifecycleIntegrationTest {
         mvc.perform(get("/api/projects")).andExpect(status().isUnauthorized());
     }
 
-    @Test
-    void notificationsAreScopedToTheCaller() throws Exception {
-        Account manager = register("PROJECT_MANAGER");
-        Account employee = register("EMPLOYEE");
-        long projectId = createProject(manager);
-        addMember(manager, projectId, employee.id());
-        long taskId = createTask(manager, projectId);
-        call(post("/api/tasks/{t}/assign/{u}", taskId, employee.id()), manager, null, 200);
-
-        JsonNode employeeInbox = call(get("/api/notifications"), employee, null, 200);
-        long notificationId = employeeInbox.get(0).get("id").asLong();
-
-        // Another user cannot mark it as read; the owner can.
-        call(patch("/api/notifications/{id}/read", notificationId), manager, null, 404);
-        call(patch("/api/notifications/{id}/read", notificationId), employee, null, 204);
-    }
-
     // ------------------------------------------------------------------------ helpers
 
     /**
@@ -240,13 +229,6 @@ class TaskLifecycleIntegrationTest {
         JsonNode task = call(post("/api/tasks"), manager,
                 Map.of("projectId", projectId, "title", "Build Login API", "priority", "HIGH"), 201);
         return task.get("id").asLong();
-    }
-
-    private List<String> notificationMessages(Account account) throws Exception {
-        JsonNode notifications = call(get("/api/notifications"), account, null, 200);
-        List<String> messages = new ArrayList<>();
-        notifications.forEach(n -> messages.add(n.get("message").asText()));
-        return messages;
     }
 
     private static String statusOf(JsonNode task) {
