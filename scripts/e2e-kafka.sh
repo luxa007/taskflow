@@ -3,6 +3,7 @@
 set -uo pipefail
 CORE=${CORE:-http://localhost:8080}
 NOTIF=${NOTIF:-http://localhost:8081}
+ADMIN_PASSWORD=${ADMIN_PASSWORD:-$(grep "^ADMIN_PASSWORD=" .env | cut -d= -f2)}
 N=$RANDOM
 
 api() {  # method path token [json-body]
@@ -17,7 +18,7 @@ echo "Notification service health:"
 curl -sS "$NOTIF/actuator/health" || { echo; echo "Notification service is not reachable on 8081"; exit 1; }
 echo
 
-ADMIN=$(api POST /api/auth/login "" '{"email":"admin@taskflow.dev","password":"ChangeMe123!"}' | field token) \
+ADMIN=$(api POST /api/auth/login "" '{"email":"admin@taskflow.dev","password":"'"$ADMIN_PASSWORD"'"}' | field token) \
   || { echo "Admin login failed: is Core running on 8080 (dev profile)?"; exit 1; }
 
 MGR_EMAIL="manager$N@taskflow.dev"; EMP_EMAIL="employee$N@taskflow.dev"
