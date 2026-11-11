@@ -51,8 +51,8 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/taskflow \
 DATABASE_USERNAME=postgres \
 DATABASE_PASSWORD=taskflow \
 JWT_SECRET=a-long-random-secret-of-at-least-32-characters \
-TASKFLOW_ADMIN_EMAIL=admin@taskflow.dev \
-TASKFLOW_ADMIN_PASSWORD=ChangeMe123! \
+TASKFLOW_BOOTSTRAP_ADMIN_EMAIL=admin@taskflow.dev \
+TASKFLOW_BOOTSTRAP_ADMIN_PASSWORD=ChangeMe123! \
 mvn spring-boot:run
 ```
 

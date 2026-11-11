@@ -42,7 +42,7 @@ spring:
       path: /h2-console
 
 # Dev-only bootstrap admin so the app and the tests have an administrator. In any other profile no
-# admin is created unless TASKFLOW_ADMIN_EMAIL and TASKFLOW_ADMIN_PASSWORD are set in the environment.
+# admin is created unless TASKFLOW_BOOTSTRAP_ADMIN_EMAIL and TASKFLOW_BOOTSTRAP_ADMIN_PASSWORD are set in the environment.
 taskflow:
   bootstrap-admin:
     email: admin@taskflow.dev
@@ -58,8 +58,3 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
-  jpa:
-    hibernate:
-      # Flyway builds the schema; Hibernate only checks that the entities match it at startup.
-      ddl-auto: validate
-    show-sql: false
