@@ -63,4 +63,9 @@ class ProdProfileConfigTest {
         assertThat(path(prodDocument(), "spring", "datasource", "url")).isEqualTo("${DATABASE_URL}");
         assertThat(path(prodDocument(), "taskflow", "bootstrap-admin")).isNull();
     }
+
+    @Test
+    void prodHasNoJwtSecretDefault() throws Exception {
+        assertThat(path(prodDocument(), "taskflow", "jwt", "secret")).isEqualTo("${JWT_SECRET}");
+    }
 }

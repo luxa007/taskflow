@@ -63,3 +63,13 @@ spring:
       # Flyway builds the schema; Hibernate only checks that the entities match it at startup.
       ddl-auto: validate
     show-sql: false
+taskflow:
+  jwt:
+    # No default here: under prod the app refuses to start unless JWT_SECRET is set.
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -33,6 +33,7 @@ class PostgresMigrationIntegrationTest {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("taskflow.jwt.secret", () -> "test-only-secret-0123456789abcdef0123456789");
     }
 
     @Autowired private JdbcTemplate jdbc;

@@ -4,3 +4,11 @@ taskflow:
 spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      properties:
+        # With the broker down, send() would otherwise block the request thread for Kafka's default
+        # 60 seconds. Fail fast instead: the failure is logged and the API call still succeeds.
+        # delivery.timeout.ms must be at least request.timeout.ms plus linger.ms.
+        max.block.ms: 3000
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 6000
