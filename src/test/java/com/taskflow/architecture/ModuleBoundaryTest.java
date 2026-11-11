@@ -6,12 +6,13 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.library.Architectures;
 import org.junit.jupiter.api.Test;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-
 /**
  * Enforceable version of "the modules are independently extractable".
- * If any of these fail, a module has reached into another module's internals and extracting it
+ * If this fails, a module has reached into another module's internals and extracting it
  * would need a rewrite instead of a configuration change. Runs as part of `mvn test`.
+ *
+ * Notification is no longer a module of Core: it is a separate service that Core talks to only
+ * through published events, so there is nothing left to check on that side.
  */
 class ModuleBoundaryTest {
 
@@ -30,39 +31,12 @@ class ModuleBoundaryTest {
                 .layer("WorkspaceInternal").definedBy("com.taskflow.workspace.project..", "com.taskflow.workspace.task..", "com.taskflow.workspace.service..")
                 .layer("WorkspaceWeb").definedBy("com.taskflow.workspace.web..")
                 .layer("WorkspaceApi").definedBy("com.taskflow.workspace")
-                .layer("NotificationInternal").definedBy("com.taskflow.notification..")
 
                 // A module's internals are reachable only from that same module (its web layer,
                 // its public API class, or itself). Other modules must go through the *ModuleApi.
                 .whereLayer("UserInternal").mayOnlyBeAccessedByLayers("UserApi", "UserWeb", "UserInternal")
-                .whereLayer("WorkspaceInternal").mayOnlyBeAccessedByLayers("WorkspaceApi", "WorkspaceWeb", "WorkspaceInternal")
-                .whereLayer("NotificationInternal").mayOnlyBeAccessedByLayers("NotificationInternal");
+                .whereLayer("WorkspaceInternal").mayOnlyBeAccessedByLayers("WorkspaceApi", "WorkspaceWeb", "WorkspaceInternal");
 
         rule.check(CLASSES);
-    }
-
-    @Test
-    void notificationModuleMustNotBeDependedOnByOtherModules() {
-        // Notification is a leaf: nothing else should need to know it exists.
-        noClasses()
-                .that().resideOutsideOfPackage("com.taskflow.notification..")
-                .should().dependOnClassesThat().resideInAPackage("com.taskflow.notification..")
-                .check(CLASSES);
-    }
-
-    @Test
-    void workspaceMustNotDependOnNotificationInternals() {
-        noClasses()
-                .that().resideInAPackage("com.taskflow.workspace..")
-                .should().dependOnClassesThat().resideInAPackage("com.taskflow.notification..")
-                .check(CLASSES);
-    }
-
-    @Test
-    void crossModuleCommunicationMustGoThroughEventPublisher() {
-        noClasses()
-                .that().resideInAPackage("com.taskflow.workspace..")
-                .should().dependOnClassesThat().resideInAPackage("com.taskflow.notification.service..")
-                .check(CLASSES);
     }
 }

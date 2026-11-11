@@ -42,9 +42,9 @@ class PostgresMigrationIntegrationTest {
         // Reaching this line already means Flyway ran and Hibernate's schema validation passed.
         Integer tables = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema in ('user_schema', 'workspace_schema', 'notification_schema')",
+                        + "where table_schema in ('user_schema', 'workspace_schema')",
                 Integer.class);
-        assertThat(tables).isEqualTo(6);
+        assertThat(tables).isEqualTo(5);
 
         Integer applied = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history where success = true", Integer.class);

@@ -8,7 +8,7 @@ spring:
     # Portable SQL lives in common/. Anything that differs between databases lives in a folder named
     # after the database ({vendor} is h2 or postgresql). H2 has no vendor folder at the moment.
     locations: classpath:db/migration/common,classpath:db/migration/{vendor}
-    # Identity, Workspace and Notification add migrations in their own version ranges (see
+    # Identity and Workspace add migrations in their own version ranges (see
     # docs/database.md), so a lower-numbered migration can arrive after a higher one was applied.
     out-of-order: true
 
