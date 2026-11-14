@@ -51,7 +51,7 @@ class TaskLifecycleIntegrationTest {
     // ----------------------------------------------------------------------- scenarios
 
     @Test
-    void fullLifecycle_withOneRoundOfChanges_notifiesTheRightPeople() throws Exception {
+    void fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents() throws Exception {
         Account manager = register("PROJECT_MANAGER");
         Account employee = register("EMPLOYEE");
         long projectId = createProject(manager);
