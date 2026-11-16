@@ -17,3 +17,8 @@ notifications after Kafka returned: 5   (expected: 5, this event was not deliver
 
 Conclusion: A shows consumer downtime is absorbed by Kafka. B shows the accepted limit: Core never
 fails a task operation because Kafka is down, and the event is lost (no transactional outbox).
+
+=== C. Duplicate delivery (Notification repo, real Kafka and PostgreSQL via Testcontainers)
+Command: mvn test -Dtest='NotificationFlowIntegrationTest#aRepeatedEventCreatesOnlyOneNotification'
+Result:  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- BUILD SUCCESS (43 s)
+Meaning: the same eventId delivered twice produced one notification (processed_events primary key).
