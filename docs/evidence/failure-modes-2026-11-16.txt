@@ -1,0 +1,24 @@
+Failure-mode evidence, 2026-11-16T11:33:30+05:30
+Containers: taskflow-core-1 Up 7 minutes (healthy);taskflow-frontend-1 Up 7 minutes;taskflow-kafka-1 Up 7 minutes (healthy);taskflow-notification-postgres-1 Up 7 minutes (healthy);taskflow-notification-service-1 Up 7 minutes;taskflow-postgres-1 Up 7 minutes (healthy);
+
+=== A. Notification service stopped while Core publishes
+notifications before:           4
+Assigned task 3 to employee 7. Waiting for Kafka...
+curl: (7) Failed to connect to localhost port 8081 after 0 ms: Couldn't connect to server
+(Core accepted the task change while the Notification service was down)
+notifications after restart:    5   (expected: 5, delivered from Kafka after the restart)
+
+=== B. Kafka stopped while Core publishes
+notifications before:           5
+Assigned task 4 to employee 9. Waiting for Kafka...
+Core steps finished in 6s with Kafka down
+Core log:
+notifications after Kafka returned: 5   (expected: 5, this event was not delivered)
+
+Conclusion: A shows consumer downtime is absorbed by Kafka. B shows the accepted limit: Core never
+fails a task operation because Kafka is down, and the event is lost (no transactional outbox).
+
+=== C. Duplicate delivery (Notification repo, real Kafka and PostgreSQL via Testcontainers)
+Command: mvn test -Dtest='NotificationFlowIntegrationTest#aRepeatedEventCreatesOnlyOneNotification'
+Result:  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- BUILD SUCCESS (43 s)
+Meaning: the same eventId delivered twice produced one notification (processed_events primary key).
