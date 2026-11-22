@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { usePolling } from '../usePolling'
+import SubmissionHistory from './SubmissionHistory'
 
 function TaskCard({ task, project, me, names, isManager, act }) {
   const [assignee, setAssignee] = useState('')
@@ -21,6 +22,7 @@ function TaskCard({ task, project, me, names, isManager, act }) {
       <small>
         Assigned to: {task.assignedUserId ? names[task.assignedUserId] || `user ${task.assignedUserId}` : 'nobody'}
       </small>
+      {task.status !== 'TODO' && <SubmissionHistory task={task} names={names} />}
 
       {isManager && task.status === 'TODO' && (
         <div className="row">
