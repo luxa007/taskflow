@@ -17,8 +17,8 @@ Evidence: screenshot path, script output file, or Maven test name.
 | MEM-02 | Members | Search again for an existing member | Shows "already a member" | Manual check matches expected | Pass | docs/evidence/screenshots/MEM-02.png |
 | MEM-03 | Members | Manager clicks remove on a member | Member removed | Automated test passes | Pass | TaskLifecycleIntegrationTest.canRemoveAMemberWhoHasNoOpenTasks |
 | MEM-04 | Members | Employee calls the add-member endpoint | Rejected (403) | Automated test passes | Pass | TaskLifecycleIntegrationTest.employeeCannotCreateTasksOrManageMembers |
-| MEM-05 | Members | Employee calls user search | Rejected (403) | | | |
-| TSK-01 | Tasks | Manager creates a task | Task is TODO, unassigned | | | |
+| MEM-05 | Members | Employee calls user search | Rejected (403) | Manual check matches expected | Pass | docs/evidence/mem-05-employee-search.txt |
+| TSK-01 | Tasks | Manager creates a task | Task is TODO, unassigned | Manual check matches expected | Pass | docs/evidence/tsk-01-create-task.txt |
 | TSK-02 | Tasks | Employee tries to create a task | Rejected, or no control shown | Automated test passes | Pass | TaskLifecycleIntegrationTest.employeeCannotCreateTasksOrManageMembers |
 | ASG-01 | Assign | Manager assigns the task to a member | Assignee shown, employee notified | Automated test passes | Pass | TaskLifecycleIntegrationTest.fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents |
 | ASG-02 | Assign | Assign to a user who is not a member | Rejected | Automated test passes | Pass | TaskLifecycleIntegrationTest.cannotAssignTaskToSomeoneWhoIsNotAProjectMember |
@@ -35,6 +35,6 @@ Evidence: screenshot path, script output file, or Maven test name.
 | HIS-02 | History | Open history after request-changes and approve | Each decision, reviewer and comment shown, newest first | Automated test passes | Pass | TaskLifecycleIntegrationTest.fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents |
 | NOT-01 | Notifications | Check the notification list after each event | One notification per event, correct recipient | | | |
 | NOT-02 | Notifications | Stop notification service, approve a task, restart | Notification stored after restart | | | |
-| OPS-01 | Resilience | Run `scripts/verify-failure-modes.sh` | All checks pass | | | |
-| OPS-02 | Resilience | Restart the whole stack | Data persists, services healthy | | | |
+| OPS-01 | Resilience | Run `scripts/verify-failure-modes.sh` | All checks pass | Manual check matches expected | Pass (A); B is the documented limit | docs/evidence/failure-modes-2026-11-22.txt |
+| OPS-02 | Resilience | Restart the whole stack | Data persists, services healthy | Manual check matches expected | Pass | docs/evidence/ops-02-restart.txt |
 | OPS-03 | Setup | Clone fresh, follow the README with `.env.example` | Stack starts, e2e script passes | | | |

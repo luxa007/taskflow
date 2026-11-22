@@ -1,0 +1,4 @@
+TSK-01: manager creates a task
+Date: 2026-11-22T21:01:26+05:30
+Expected: task is TODO, unassigned
+Actual: {"id":12,"projectId":2,"title":"TSK-01 evidence","description":null,"assignedUserId":null,"priority":"LOW","status":"TODO","dueDate":null,"createdAt":"2026-11-22T15:31:26.038066413Z","updatedAt":"2026-11-22T15:31:26.038067860Z"} HTTP 201
