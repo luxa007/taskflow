@@ -192,6 +192,67 @@ class TaskLifecycleIntegrationTest {
         call(get("/api/tasks").param("projectId", String.valueOf(projectId)), outsider, null, 403);
         mvc.perform(get("/api/projects")).andExpect(status().isUnauthorized());
     }
+    @Test
+    void submissionsAreOnlyVisibleToProjectMembers() throws Exception {
+        Account manager = register("PROJECT_MANAGER");
+        Account employee = register("EMPLOYEE");
+        Account outsider = register("EMPLOYEE");
+        long projectId = createProject(manager);
+        addMember(manager, projectId, employee.id());
+        long taskId = createTask(manager, projectId);
+        call(post("/api/tasks/{t}/assign/{u}", taskId, employee.id()), manager, null, 200);
+        call(post("/api/tasks/{t}/submit", taskId), employee, Map.of("note", "done"), 200);
+
+        assertThat(call(get("/api/tasks/{t}/submissions", taskId), employee, null, 200).size()).isEqualTo(1);
+        call(get("/api/tasks/{t}/submissions", taskId), outsider, null, 403);
+        mvc.perform(get("/api/tasks/{t}/submissions", taskId)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void employeeCannotCreateTasksOrManageMembers() throws Exception {
+        Account manager = register("PROJECT_MANAGER");
+        Account employee = register("EMPLOYEE");
+        Account candidate = register("EMPLOYEE");
+        long projectId = createProject(manager);
+        addMember(manager, projectId, employee.id());
+
+        call(post("/api/tasks"), employee,
+                Map.of("projectId", projectId, "title", "Sneaky", "priority", "LOW"), 403);
+        call(post("/api/projects/{p}/members/{u}", projectId, candidate.id()), employee, null, 403);
+        call(delete("/api/projects/{p}/members/{u}", projectId, employee.id()), employee, null, 403);
+    }
+
+    @Test
+    void onlyTheAssigneeCanStart() throws Exception {
+        Account manager = register("PROJECT_MANAGER");
+        Account assignee = register("EMPLOYEE");
+        Account teammate = register("EMPLOYEE");
+        long projectId = createProject(manager);
+        addMember(manager, projectId, assignee.id());
+        addMember(manager, projectId, teammate.id());
+        long taskId = createTask(manager, projectId);
+        call(post("/api/tasks/{t}/assign/{u}", taskId, assignee.id()), manager, null, 200);
+
+        call(post("/api/tasks/{t}/start", taskId), teammate, null, 403);
+    }
+
+    @Test
+    void canRemoveAMemberWhoHasNoOpenTasks() throws Exception {
+        Account manager = register("PROJECT_MANAGER");
+        Account employee = register("EMPLOYEE");
+        long projectId = createProject(manager);
+        addMember(manager, projectId, employee.id());
+
+        mvc.perform(delete("/api/projects/{p}/members/{u}", projectId, employee.id())
+                        .header("Authorization", "Bearer " + manager.token()))
+                .andExpect(status().is2xxSuccessful());
+
+        JsonNode project = call(get("/api/projects/{p}", projectId), manager, null, 200);
+        List<Long> ids = new ArrayList<>();
+        project.get("memberIds").forEach(n -> ids.add(n.asLong()));
+        assertThat(ids).doesNotContain(employee.id());
+    }
+
 
     // ------------------------------------------------------------------------ helpers
 
