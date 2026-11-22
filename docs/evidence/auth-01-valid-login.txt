@@ -1,0 +1,4 @@
+AUTH-01: login with valid credentials
+Date: 2026-11-22T20:43:41+05:30
+Expected: token returned
+Actual: token returned, length 238

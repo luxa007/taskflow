@@ -7,14 +7,14 @@ Evidence: screenshot path, script output file, or Maven test name.
 
 | ID | Area | Steps | Expected result | Actual | Pass/Fail | Evidence |
 |----|------|-------|-----------------|--------|-----------|----------|
-| AUTH-01 | Login | Log in with valid credentials | Token returned, dashboard opens | | | |
-| AUTH-02 | Login | Log in with a wrong password | Rejected, error shown, no token | | | |
+| AUTH-01 | Login | Log in with valid credentials | Token returned, dashboard opens | Manual check matches expected | Pass | docs/evidence/auth-01-valid-login.txt |
+| AUTH-02 | Login | Log in with a wrong password | Rejected, error shown, no token | Manual check matches expected | Pass | docs/evidence/auth-02-wrong-password.txt |
 | AUTH-03 | Auth | Call `/api/projects` with no token | 401 | Automated test passes | Pass | TaskLifecycleIntegrationTest.nonMembersCannotReadProjectTasksAndUnauthenticatedCallsGet401 |
-| AUTH-04 | Auth | Open a project URL while logged out | Redirected to login | | | |
+| AUTH-04 | Auth | Open a project URL while logged out | Redirected to login | Manual check matches expected | Pass | docs/evidence/screenshots/AUTH-04.png |
 | PRJ-01 | Projects | Manager creates a project | Project appears in list, manager is a member | Automated test passes | Pass | TaskLifecycleIntegrationTest.projectCreator_isManagerAndFirstMember |
 | PRJ-02 | Projects | Outsider requests the project's tasks | "You are not a member of this project" | Automated test passes | Pass | TaskLifecycleIntegrationTest.nonMembersCannotReadProjectTasksAndUnauthenticatedCallsGet401 |
-| MEM-01 | Members | Manager searches `emp` and clicks Add | Employee appears in Members | | | |
-| MEM-02 | Members | Search again for an existing member | Shows "already a member" | | | |
+| MEM-01 | Members | Manager searches `emp` and clicks Add | Employee appears in Members | Manual check matches expected | Pass | docs/evidence/screenshots/MEM-01.png |
+| MEM-02 | Members | Search again for an existing member | Shows "already a member" | Manual check matches expected | Pass | docs/evidence/screenshots/MEM-02.png |
 | MEM-03 | Members | Manager clicks remove on a member | Member removed | Automated test passes | Pass | TaskLifecycleIntegrationTest.canRemoveAMemberWhoHasNoOpenTasks |
 | MEM-04 | Members | Employee calls the add-member endpoint | Rejected (403) | Automated test passes | Pass | TaskLifecycleIntegrationTest.employeeCannotCreateTasksOrManageMembers |
 | MEM-05 | Members | Employee calls user search | Rejected (403) | | | |
@@ -22,7 +22,7 @@ Evidence: screenshot path, script output file, or Maven test name.
 | TSK-02 | Tasks | Employee tries to create a task | Rejected, or no control shown | Automated test passes | Pass | TaskLifecycleIntegrationTest.employeeCannotCreateTasksOrManageMembers |
 | ASG-01 | Assign | Manager assigns the task to a member | Assignee shown, employee notified | Automated test passes | Pass | TaskLifecycleIntegrationTest.fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents |
 | ASG-02 | Assign | Assign to a user who is not a member | Rejected | Automated test passes | Pass | TaskLifecycleIntegrationTest.cannotAssignTaskToSomeoneWhoIsNotAProjectMember |
-| ASG-03 | Assign | Employee tries to assign | Rejected | | | |
+| ASG-03 | Assign | Employee tries to assign | Rejected | Manual check matches expected | Pass | docs/evidence/asg-03-employee-assign.txt |
 | WF-01 | Workflow | Assignee clicks Start | Status IN_PROGRESS | Automated test passes | Pass | TaskLifecycleIntegrationTest.fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents |
 | WF-02 | Workflow | Non-assignee tries to start | Rejected | Automated test passes | Pass | TaskLifecycleIntegrationTest.onlyTheAssigneeCanStart |
 | WF-03 | Workflow | Assignee submits with a note | Status SUBMITTED, manager notified | Automated test passes | Pass | TaskLifecycleIntegrationTest.fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents |
