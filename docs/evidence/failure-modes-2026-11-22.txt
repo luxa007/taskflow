@@ -1,0 +1,22 @@
+Failure-mode evidence, 2026-11-22T11:13:35+05:30
+Containers: taskflow-core-1 Up 56 seconds (healthy);taskflow-frontend-1 Up 56 seconds;taskflow-kafka-1 Up About a minute (healthy);taskflow-notification-postgres-1 Up About a minute (healthy);taskflow-notification-service-1 Up 56 seconds;taskflow-postgres-1 Up About a minute (healthy);
+
+=== A. Notification service stopped while Core publishes
+notifications before:           6
+Assigned task 6 to employee 13. Waiting for Kafka...
+curl: (7) Failed to connect to localhost port 8081 after 0 ms: Couldn't connect to server
+(Core accepted the task change while the Notification service was down)
+notifications after restart:    7   (expected: 7, delivered from Kafka after the restart)
+
+=== B. Kafka stopped while Core publishes
+notifications before:           7
+Assigned task 7 to employee 15. Waiting for Kafka...
+Core steps finished in 5s with Kafka down
+Core log:
+core-1  | 2026-11-22T05:44:26.020Z ERROR 1 --- [taskflow-app] [-app-producer-1] c.t.shared.eventbus.KafkaEventPublisher  : Failed to publish event with key 7 to taskflow.task-events
+core-1  | Caused by: org.apache.kafka.common.errors.TimeoutException: Expiring 1 record(s) for taskflow.task-events-0:6001 ms has passed since batch creation
+core-1  | org.apache.kafka.common.errors.TimeoutException: Expiring 1 record(s) for taskflow.task-events-0:6001 ms has passed since batch creation
+notifications after Kafka returned: 7   (expected: 7, this event was not delivered)
+
+Conclusion: A shows consumer downtime is absorbed by Kafka. B shows the accepted limit: Core never
+fails a task operation because Kafka is down, and the event is lost (no transactional outbox).
