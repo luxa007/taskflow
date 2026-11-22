@@ -1,0 +1,5 @@
+MEM-05: employee calls user search
+Date: 2026-11-22T20:48:51+05:30
+Request: GET /api/users/search?q=emp as employee260 (EMPLOYEE role)
+Expected: 403
+Actual: 403

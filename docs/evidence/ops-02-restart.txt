@@ -1,0 +1,43 @@
+OPS-02: restart whole stack
+Date: 2026-11-22T20:51:15+05:30
+--- before
+NAME                               STATUS
+taskflow-core-1                    Up 10 hours (healthy)
+taskflow-frontend-1                Up 9 hours
+taskflow-kafka-1                   Up 10 hours (healthy)
+taskflow-notification-postgres-1   Up 10 hours (healthy)
+taskflow-notification-service-1    Up About a minute
+taskflow-postgres-1                Up 10 hours (healthy)
+ Container taskflow-postgres-1  Restarting
+ Container taskflow-notification-service-1  Restarting
+ Container taskflow-frontend-1  Restarting
+ Container taskflow-kafka-1  Restarting
+ Container taskflow-notification-postgres-1  Restarting
+ Container taskflow-core-1  Restarting
+ Container taskflow-frontend-1  Started
+ Container taskflow-notification-postgres-1  Started
+ Container taskflow-postgres-1  Started
+ Container taskflow-notification-service-1  Started
+ Container taskflow-core-1  Started
+ Container taskflow-kafka-1  Started
+--- after
+NAME                               STATUS
+taskflow-core-1                    Up About a minute (health: starting)
+taskflow-frontend-1                Up About a minute
+taskflow-kafka-1                   Up About a minute (health: starting)
+taskflow-notification-postgres-1   Up About a minute (healthy)
+taskflow-notification-service-1    Up About a minute
+taskflow-postgres-1                Up About a minute (healthy)
+--- after (settled)
+2026-11-22T20:52:44+05:30
+NAME                               STATUS
+taskflow-core-1                    Up About a minute (healthy)
+taskflow-frontend-1                Up About a minute
+taskflow-kafka-1                   Up About a minute (healthy)
+taskflow-notification-postgres-1   Up About a minute (healthy)
+taskflow-notification-service-1    Up About a minute
+taskflow-postgres-1                Up About a minute (healthy)
+--- data check after restart
+login token length: 238
+{"id":2,"name":"E2E demo","description":"kafka check","startDate":null,"endDate":null,"status":"PLANNING","managerId":4,"memberIds":[4,5],"createdAt":"2026-11-16T05:59:26.931944Z"}
+GET project 2: HTTP 200
