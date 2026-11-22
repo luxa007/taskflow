@@ -10,6 +10,17 @@ cd "$(dirname "$0")/.."
 OUT="docs/evidence/failure-modes-$(date +%Y-%m-%d).txt"
 mkdir -p docs/evidence
 
+# Preflight: evidence from a half-started stack is worthless, so stop instead of writing it.
+for c in taskflow-postgres-1 taskflow-notification-postgres-1 taskflow-kafka-1 taskflow-core-1 taskflow-notification-service-1; do
+  if [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" != "true" ]; then
+    echo "Stack is not up ($c is not running). Run: docker compose up -d, wait until healthy, then retry."; exit 1
+  fi
+done
+if [ "$(docker inspect -f '{{.State.Health.Status}}' taskflow-core-1 2>/dev/null)" != "healthy" ]; then
+  echo "Core is not healthy yet. Wait a minute and retry."; exit 1
+fi
+curl -sf localhost:8081/actuator/health > /dev/null || { echo "Notification service is not answering on 8081. Wait and retry."; exit 1; }
+
 psql_notif() { docker exec taskflow-notification-postgres-1 psql -U notification -d notification -At -c "$1"; }
 count() { psql_notif "select count(*) from notifications;"; }
 
@@ -52,6 +63,7 @@ docker compose stop kafka > /dev/null 2>&1
 start=$(date +%s)
 bash /tmp/e2e-core-only.sh 2>&1 | grep -E "Assigned task"
 echo "Core steps finished in $(( $(date +%s) - start ))s with Kafka down"
+sleep 8   # a warm producer logs the failure only when delivery.timeout.ms (6 s) expires
 echo "Core log:"
 docker compose logs core --since 3m 2>&1 | grep -i -m3 -E "Failed to publish|TimeoutException" | cut -c1-220
 docker compose start kafka > /dev/null 2>&1
