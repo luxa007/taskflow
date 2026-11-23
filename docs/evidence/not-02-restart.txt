@@ -1,13 +1,12 @@
 NOT-02: notification stored after the notification service restarts
-Date: 2026-11-23T12:07:49+05:30
-Steps: stop notification-service, approve task 13 as manager (HTTP 200), start the service
-Expected: approval notification for the employee (user 5) appears after restart
-Before restart: 12 notifications
-After restart: 12 notifications
- id | recipient_user_id |     event_type     | task_id 
-----+-------------------+--------------------+---------
- 12 |                 4 | TaskSubmittedEvent |      13
- 11 |                 5 | TaskAssignedEvent  |      13
- 10 |                19 | TaskAssignedEvent  |      10
-(3 rows)
-
+Date: 2026-11-23T14:29:04+05:30
+Task: 14 (assigned, started and submitted before the test)
+Notifications before: 15
+Service stopped
+Approve while service is down: HTTP 200
+Notifications while down: 15
+Service started
+Notifications after restart: 16 (waited 29s)
+14|5|TaskAssignedEvent|14
+15|4|TaskSubmittedEvent|14
+16|5|TaskCompletedEvent|14
