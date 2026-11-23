@@ -8,3 +8,11 @@ Actual (notification-service log):
 2026-11-22T15:25:31.586Z  INFO 1 --- [notification-service] [ntainer#0-0-C-1] c.t.n.consumer.TaskEventConsumer         : Stored TaskAssignedEvent 34dac5f3-5048-450b-bedf-a330021fc498 for user 19
 2026-11-22T15:40:57.216Z  INFO 1 --- [notification-service] [ntainer#0-0-C-1] c.t.n.consumer.TaskEventConsumer         : Stored TaskAssignedEvent fd57a77e-5525-4d5c-a399-fbaa19abba0d for user 5
 2026-11-22T15:41:02.286Z  INFO 1 --- [notification-service] [ntainer#0-0-C-1] c.t.n.consumer.TaskEventConsumer         : Stored TaskSubmittedEvent e269365b-1429-480a-bb23-62238a38404f for user 4
+
+Actual (notifications table, task 13):
+ id | recipient_user_id |     event_type     | task_id 
+----+-------------------+--------------------+---------
+ 11 |                 5 | TaskAssignedEvent  |      13
+ 12 |                 4 | TaskSubmittedEvent |      13
+(2 rows)
+

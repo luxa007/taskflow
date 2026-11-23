@@ -34,7 +34,7 @@ Evidence: screenshot path, script output file, or Maven test name.
 | HIS-01 | History | Open Show history after a submission | Note, submitter and "Awaiting review" shown | Automated test passes | Pass | TaskLifecycleIntegrationTest.submissionsAreOnlyVisibleToProjectMembers (access); note display is a UI check |
 | HIS-02 | History | Open history after request-changes and approve | Each decision, reviewer and comment shown, newest first | Automated test passes | Pass | TaskLifecycleIntegrationTest.fullLifecycle_withOneRoundOfChanges_publishesTheRightEvents |
 | NOT-01 | Notifications | Check the notification list after each event | One notification per event, correct recipient | Manual check matches expected | Pass | docs/evidence/not-01-notifications.txt |
-| NOT-02 | Notifications | Stop notification service, approve a task, restart | Notification stored after restart | | | |
+| NOT-02 | Notifications | Stop notification service, approve a task, restart | Notification stored after restart | Manual check matches expected | Pass | docs/evidence/not-02-restart.txt |
 | OPS-01 | Resilience | Run `scripts/verify-failure-modes.sh` | All checks pass | Manual check matches expected | Pass (A); B is the documented limit | docs/evidence/failure-modes-2026-11-22.txt |
 | OPS-02 | Resilience | Restart the whole stack | Data persists, services healthy | Manual check matches expected | Pass | docs/evidence/ops-02-restart.txt |
 | OPS-03 | Setup | Clone fresh, follow the README with `.env.example` | Stack starts, e2e script passes | | | |
