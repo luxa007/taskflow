@@ -70,6 +70,10 @@ export default function ProjectDetail() {
   const [matches, setMatches] = useState([])
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState('MEDIUM')
+  const [newName, setNewName] = useState('')
+  const [newEmail, setNewEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [created, setCreated] = useState('')
 
   const isManager = !!project && project.managerId === me
 
@@ -108,6 +112,27 @@ export default function ProjectDetail() {
     e.preventDefault()
     try {
       setMatches(await api(`/api/users/search?q=${encodeURIComponent(q)}`))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function createMember(e) {
+    e.preventDefault()
+    setCreated('')
+    try {
+      // /register returns a token for the NEW user. api() never stores tokens, so the manager stays signed in.
+      const reg = await api('/api/auth/register', {
+        method: 'POST',
+        body: { fullName: newName.trim(), email: newEmail.trim(), password: newPassword },
+      })
+      await api(`/api/projects/${id}/members/${reg.userId}`, { method: 'POST' })
+      setCreated(`${newName.trim()} was created and added to the project.`)
+      setNewName('')
+      setNewEmail('')
+      setNewPassword('')
+      setError('')
+      await load()
     } catch (err) {
       setError(err.message)
     }
@@ -162,6 +187,17 @@ export default function ProjectDetail() {
               )}
             </div>
           ))}
+        </form>
+      )}
+
+      {isManager && (
+        <form onSubmit={createMember} className="card">
+          <h4>Create a new member</h4>
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Full name" required maxLength={100} />
+          <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Email" required />
+          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Password (8+ characters)" required minLength={8} maxLength={72} />
+          <button type="submit">Create and add</button>
+          {created && <small>{created}</small>}
         </form>
       )}
 
