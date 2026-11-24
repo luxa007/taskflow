@@ -17,7 +17,7 @@ Notification microservice connected through Kafka. Academic project:
 
 Requires Docker, with the Notification service repo cloned next to this one as `../taskflow-notification`.
 
-Create a `.env` file (it is git-ignored) with a real secret and an admin password:
+Create a `.env` file (start from `.env.example`; it is git-ignored) with a real secret and an admin password:
 
 ```bash
 echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
