@@ -37,4 +37,4 @@ Evidence: screenshot path, script output file, or Maven test name.
 | NOT-02 | Notifications | Stop notification service, approve a task, restart | Notification stored after restart | Manual check matches expected | Pass | docs/evidence/not-02-restart.txt |
 | OPS-01 | Resilience | Run `scripts/verify-failure-modes.sh` | All checks pass | Manual check matches expected | Pass (A); B is the documented limit | docs/evidence/failure-modes-2026-11-22.txt |
 | OPS-02 | Resilience | Restart the whole stack | Data persists, services healthy | Manual check matches expected | Pass | docs/evidence/ops-02-restart.txt |
-| OPS-03 | Setup | Clone fresh, follow the README with `.env.example` | Stack starts, e2e script passes | | | |
+| OPS-03 | Setup | Clone fresh, follow the README with `.env.example` | Stack starts, e2e script passes | Manual check matches expected | Pass | docs/evidence/ops-03-fresh-clone.txt |

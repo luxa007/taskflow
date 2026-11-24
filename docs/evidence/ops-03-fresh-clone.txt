@@ -1,0 +1,17 @@
+OPS-03: fresh clone, notification repo cloned alongside, .env from .env.example
+Date: 2026-11-24T10:51:03+05:30
+Commit: e6ad0cb
+NAME                                     STATUS
+taskflow-fresh-core-1                    Up About a minute (healthy)
+taskflow-fresh-frontend-1                Up About a minute
+taskflow-fresh-kafka-1                   Up About a minute (healthy)
+taskflow-fresh-notification-postgres-1   Up About a minute (healthy)
+taskflow-fresh-notification-service-1    Up About a minute
+taskflow-fresh-postgres-1                Up About a minute (healthy)
+Notification service health:
+{"status":"UP"}
+Assigned task 1 to employee 3. Waiting for Kafka...
+Employee's notifications from the Notification service (8081):
+[{"id":1,"message":"You have been assigned \"E2E task 18489\"","read":false,"createdAt":"2026-11-24T05:21:06.282443Z","eventType":"TaskAssignedEvent","taskId":1}]
+e2e exit code: 0
+RESULT: PASS
