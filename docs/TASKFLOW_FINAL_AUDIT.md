@@ -19,20 +19,20 @@ Evidence tags: **TONIGHT** = seen in terminal output tonight. **CODE** = read in
 | Retry 10 x 2 s on consumer failure, then skip | Implemented | CODE: KafkaConfig |
 | Notification service down, Core still works | Claimed + recorded | TEAM-EVIDENCE: failure-modes-2026-11-22.txt, not-02-restart.txt |
 | Kafka down, Core still works, event lost | Claimed + recorded | TEAM-EVIDENCE: failure-modes-2026-11-22.txt (B) |
-| Duplicate events ignored | Implemented | CODE. Test coverage: UNVERIFIED (grep test names) |
+| Duplicate events ignored | Implemented and tested | CODE + TONIGHT: NotificationFlowIntegrationTest sends the same eventId twice and passes |
 | JWT secret guard (no default, refuses to start) | Implemented | CODE: application.yml comment, prod hardening commit #29 |
-| Invalid JWT / unauthorized access | UNVERIFIED tonight | Run the curl checks in the checklist |
-| 49 Maven tests passing | UNVERIFIED | My test output did not show the summary line |
-| e2e-kafka.sh passes | UNVERIFIED | Output not yet pasted |
-| verify-failure-modes.sh | NOT RUN | File is not executable (Permission denied). Use `bash scripts/verify-failure-modes.sh` |
-| Optional task "Instructions" field | UNCOMMITTED | git diff shows frontend change only; backend acceptance not confirmed |
+| Invalid JWT / unauthorized access | Working | TONIGHT: Notification API returns HTTP 401 with no token and with a garbage token |
+| Maven tests | Passing | TONIGHT: Core 49 tests, 0 failures, BUILD SUCCESS; Notification 11 tests, 0 failures, BUILD SUCCESS (60 total) |
+| e2e-kafka.sh | Passing | TONIGHT: run with `bash scripts/e2e-kafka.sh`; task 27 assigned, notification id 44 (TaskAssignedEvent) arrived from the Notification service on 8081 |
+| verify-failure-modes.sh | Not re-run tonight | Not executable (Permission denied); use `bash scripts/...`. Team evidence from 22 Nov exists |
+| Optional task "Instructions" field | Safe, committed | CODE: TaskController accepts `description` (max 2000) and Task stores it, matching the frontend maxLength |
 
 ## Risks
 ### CRITICAL
-None found so far. Becomes CRITICAL if the test run or e2e script fails tonight.
+None found. Tests, e2e flow and health checks all pass tonight.
 
 ### HIGH
-1. **Demo environment drift.** Uncommitted frontend change is in the running build. If the backend rejects or ignores `description`, "New task" could misbehave live. Commit it after verifying, or revert and rebuild frontend.
+1. **Instructions field.** Backend support is confirmed and the change is committed on feature/task-description-form. Merge the PR so main matches what you demo.
 2. **Fresh-machine dependency.** Compose builds Notification from `../taskflow-notification` and needs `.env` with JWT_SECRET and ADMIN_PASSWORD. If you demo from another laptop and it is missing, nothing starts.
 
 ### MEDIUM
@@ -40,8 +40,8 @@ None found so far. Becomes CRITICAL if the test run or e2e script fails tonight.
 4. A message that fails all 10 retries is skipped (no dead-letter topic). Documented.
 5. Public self-registration (`/api/auth/register`) is used by the manager "Create a new member" form; the server does not check the caller is a manager (docs/viva-prep.md #11). Role is forced to EMPLOYEE.
 6. Frontend shows raw "Request failed (502)" when Notification is down. Do not open the Notifications page while demonstrating that outage unless you want to show it deliberately.
-7. Test and e2e results not confirmed tonight.
-8. docs/viva-prep.md #10 says "idempotent consumers if not already covered": they ARE covered. Fix the wording so you do not contradict your own code.
+7. e2e left test data (task 27, "E2E task" entries and a notification) in the demo database. Harmless, but do not be surprised by it.
+8. (Fixed tonight) docs/viva-prep.md #10 and #7 were stale: #10 said "idempotent consumers if not already covered": they ARE covered. Fix the wording so you do not contradict your own code.
 
 ### LOW
 9. Shared symmetric JWT secret, 24 h token life, token in localStorage.
