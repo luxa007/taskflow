@@ -69,6 +69,7 @@ export default function ProjectDetail() {
   const [q, setQ] = useState('')
   const [matches, setMatches] = useState([])
   const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
   const [priority, setPriority] = useState('MEDIUM')
   const [newName, setNewName] = useState('')
   const [newEmail, setNewEmail] = useState('')
@@ -140,8 +141,9 @@ export default function ProjectDetail() {
 
   async function addTask(e) {
     e.preventDefault()
-    await act('/api/tasks', { projectId: Number(id), title, priority })
+    await act('/api/tasks', { projectId: Number(id), title, description: description.trim() || null, priority })
     setTitle('')
+    setDescription('')
   }
 
   if (!project) return <p>{error || 'Loading...'}</p>
@@ -212,6 +214,7 @@ export default function ProjectDetail() {
         <form onSubmit={addTask} className="card">
           <h4>New task</h4>
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" required />
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Instructions (optional)" rows={3} maxLength={2000} />
           <select value={priority} onChange={(e) => setPriority(e.target.value)}>
             <option>LOW</option>
             <option>MEDIUM</option>
